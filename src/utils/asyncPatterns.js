@@ -17,9 +17,33 @@
  * @returns {Promise<Response>} - The fetch response
  */
 export async function fetchWithRetry(url, options = {}, maxRetries = 3) {
-  // TODO: Implement retry logic with exponential backoff
-  // For now, just do a basic fetch
-  return fetch(url, options);
+  const { timeout = 5000, ...fetchOptions } = options;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeout);
+
+    try {
+      const response = await fetch(url, { ...fetchOptions, signal: controller.signal });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      return response;
+    } catch (error) {
+      if (attempt === maxRetries) {
+        console.error(`Failed after ${maxRetries + 1} attempts: ${url}`);
+        throw error;
+      }
+
+      const delay = Math.pow(2, attempt) * 1000;
+      console.log(`Retry attempt ${attempt + 1} after ${delay}ms: ${url}`);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
 }
 
 /**
