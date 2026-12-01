@@ -7,7 +7,7 @@ import SearchBar from './components/SearchBar';
 import StatusBar from './components/StatusBar';
 import { fetchDashboardData } from './services/dashboardService';
 import { usePolling } from './hooks/usePolling';
-import { getFastestSource } from './utils/asyncPatterns';
+import { fetchWithRetry, getFastestSource } from './utils/asyncPatterns';
 
 function App() {
   const [city, setCity] = useState('San Francisco');
@@ -54,6 +54,11 @@ function App() {
       .then(result => console.log('Fastest source:', result.source))
       .catch(error => console.error('Every weather source failed:', error));
   }, [city]);
+
+  useEffect(() => {
+    fetchWithRetry('http://localhost:3001/nope')
+      .catch(error => console.log('No retry for a client error:', error.message));
+  }, []);
 
   usePolling(() => fetchAllData(city), 30000);
 

@@ -27,11 +27,17 @@ export async function fetchWithRetry(url, options = {}, maxRetries = 3) {
       const response = await fetch(url, { ...fetchOptions, signal: controller.signal });
 
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
+        const error = new Error(`HTTP ${response.status}`);
+        error.status = response.status;
+        throw error;
       }
 
       return response;
     } catch (error) {
+      if (error.status >= 400 && error.status < 500) {
+        throw error;
+      }
+
       if (attempt === maxRetries) {
         console.error(`Failed after ${maxRetries + 1} attempts: ${url}`);
         throw error;
