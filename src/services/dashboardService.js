@@ -10,7 +10,7 @@ import { cachedFetch } from '../utils/asyncPatterns';
  * 4. Use caching to optimize performance
  */
 
-export async function fetchDashboardData(city) {
+export async function fetchDashboardData(city, onSettled = () => {}) {
   const names = ['weather', 'forecast', 'news', 'alerts'];
 
   const results = await Promise.allSettled(
@@ -19,6 +19,14 @@ export async function fetchDashboardData(city) {
         `http://localhost:3001/${name}?city=${encodeURIComponent(city)}`,
         { timeout: 3000 }
       )
+        .then(data => {
+          onSettled(name, data, null);
+          return data;
+        })
+        .catch(error => {
+          onSettled(name, null, error.message);
+          throw error;
+        })
     )
   );
 

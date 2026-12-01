@@ -32,11 +32,13 @@ function App() {
   const fetchAllData = async (cityName) => {
     setLoading({ weather: true, forecast: true, news: true, alerts: true });
 
-    const { data, errors } = await fetchDashboardData(cityName);
-
-    setDashboardData(prev => ({ ...prev, ...data }));
-    setErrors(errors);
-    setLoading({ weather: false, forecast: false, news: false, alerts: false });
+    await fetchDashboardData(cityName, (name, data, errorMessage) => {
+      if (data) {
+        setDashboardData(prev => ({ ...prev, [name]: data }));
+      }
+      setErrors(prev => ({ ...prev, [name]: errorMessage }));
+      setLoading(prev => ({ ...prev, [name]: false }));
+    });
   };
 
   useEffect(() => {
