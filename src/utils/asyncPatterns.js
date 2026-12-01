@@ -180,10 +180,15 @@ export async function fetchAllParallel(requests) {
  * @returns {Promise<any>} - First successful response
  */
 export async function getFastestSource(urls) {
-  // TODO: Implement using Promise.race
-  // For now, just try the first URL
-  const response = await fetch(urls[0]);
-  return response.json();
+  return Promise.any(
+    urls.map(async (url) => {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      return response.json();
+    })
+  );
 }
 
 /**

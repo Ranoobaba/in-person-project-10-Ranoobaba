@@ -7,6 +7,7 @@ import SearchBar from './components/SearchBar';
 import StatusBar from './components/StatusBar';
 import { fetchDashboardData } from './services/dashboardService';
 import { usePolling } from './hooks/usePolling';
+import { getFastestSource } from './utils/asyncPatterns';
 
 function App() {
   const [city, setCity] = useState('San Francisco');
@@ -43,6 +44,15 @@ function App() {
 
   useEffect(() => {
     fetchAllData(city);
+  }, [city]);
+
+  useEffect(() => {
+    const sources = [1, 2, 3].map(
+      n => `http://localhost:3001/weather-source${n}?city=${encodeURIComponent(city)}`
+    );
+    getFastestSource(sources)
+      .then(result => console.log('Fastest source:', result.source))
+      .catch(error => console.error('Every weather source failed:', error));
   }, [city]);
 
   usePolling(() => fetchAllData(city), 30000);
